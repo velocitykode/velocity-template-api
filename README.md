@@ -1,40 +1,60 @@
-# Velocity Template - API
+# Velocity API
 
-API-only starter template for the [Velocity](https://github.com/velocitykode/velocity) Go web framework. JSON REST, no frontend bundle.
+An API on Velocity: JSON in, JSON out, no pages. It starts with a health
+route and nothing else: no accounts and no sign in.
 
-This repo is a **template** consumed by the Velocity installer. To start a new project:
+## Run it
 
-```bash
-velocity new myapi --api
+An app made with `velocity new <name> --api` is ready to run. In a plain clone of
+this template:
+
+```console
+$ cp .env.example .env
+$ go run . db migrate
+$ go run .
 ```
 
-The installer clones this template, rewrites the module placeholders, installs dependencies, builds the project's `vel` binary, and runs the initial migrations.
+The first run writes an `APP_KEY` to `.env`. In another terminal:
 
-## Stack
+```console
+$ curl http://localhost:4000/health
+{"status":"ok"}
+```
 
-- **Backend**: Velocity Go framework
-- **API format**: JSON REST
-- **Auth**: JWT (`AUTH_JWT_*` env)
+## Routes
 
-## Example Endpoints
+| Route | Answer |
+|---|---|
+| `GET /health` | `{"status":"ok"}`, for a load balancer |
+| `GET /api/health` | the same, as the first route under `/api` |
 
-The scaffolded project ships with these routes wired up:
+The health routes check no database and no cache, because a slow database
+would then take every copy of the app out of service at once.
 
-- `GET /api/health` - health check
-- `GET /api/users` - list users (auth required)
-- `POST /api/users` - create user
-- `GET /api/users/:id` - fetch user (auth required)
-- `GET /api/me` - current user (auth required)
+Add your own routes under `/api` in `routes.go`. `app.DB`, `app.Cache` and
+`app.Files` are ready to use there.
 
-## Documentation
+## Errors
 
-Full documentation at **[velocity.velocitykode.com/docs](https://velocity.velocitykode.com/docs)**
+A handler returns an error and the router answers it. Every error the router
+answers has one shape, also for a path no route has:
 
-## Sibling Templates
+```console
+$ curl http://localhost:4000/nope
+{"type":"about:blank","title":"Not Found","status":404,"class":"not found","request_id":"..."}
+```
 
-- [`velocity-template-react`](https://github.com/velocitykode/velocity-template-react) - React 19 + Inertia.js
-- [`velocity-template-vue`](https://github.com/velocitykode/velocity-template-vue) - Vue 3 + Inertia.js (with SSR)
+The text of an unexpected error goes to the log, never to the client.
 
-## License
+Two answers do not come from a route and are not JSON. Go's server refuses a
+request it cannot read, or one with too large headers, in plain text, such as
+400 or 431. A path that needs cleaning, such as `//health`, is sent on to `/health`
+with a 307 and a line of HTML.
 
-MIT
+## What is where
+
+| Path | What it holds |
+|---|---|
+| `main.go`, `config.go`, `drivers.go` | start-up, settings and the drivers `.env` picks from |
+| `routes.go` | the routes and the health handler |
+| `database/migrations` | your SQL migrations, such as `0001_orders.sql`; `go run . db migrate` runs them |
