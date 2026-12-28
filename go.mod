@@ -3,9 +3,9 @@ module example.com/velocity-app
 go 1.27
 
 require (
-	go.vel.build/velocity v0.96.3-0.20261228102711-be557a78e0ce
-	go.vel.build/velocity/db/postgres v0.0.0-20261228102711-be557a78e0ce
-	go.vel.build/velocity/db/sqlite v0.0.0-20261228102711-be557a78e0ce
+	go.vel.build/velocity v0.96.3-0.20261228114216-010ba4abd5b4
+	go.vel.build/velocity/db/postgres v0.0.0-20261228114216-010ba4abd5b4
+	go.vel.build/velocity/db/sqlite v0.0.0-20261228114216-010ba4abd5b4
 )
 
 require (

@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
-database/*.db
-database/*.db-*
+*.db
+*.db-*
 storage/
+*.log

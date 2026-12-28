@@ -49,7 +49,7 @@ The text of an unexpected error goes to the log, never to the client.
 Two answers do not come from a route and are not JSON. Go's server refuses a
 request it cannot read, or one with too large headers, in plain text, such as
 400 or 431. A path that needs cleaning, such as `//health`, is sent on to `/health`
-with a 307 and a line of HTML.
+with a 307.
 
 ## What is where
 
